@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="pt-PT" class="pCmDCG_variable LON8JG_variable"><head><meta name="robots" content="noindex, nofollow"/><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/coreto-demo/_next/static/chunks/1pubdghx-k8v7.css" data-precedence="next"/><title>Bandas livres · Coreto</title><meta name="description" content="Bandas filarmónicas: datas livres, repertório e pedidos de orçamento para festas."/><meta name="next-size-adjust" content=""/></head><body><div style="background:#2a1d17;color:#fbf7f0;font:15px/1.5 system-ui,sans-serif;padding:10px 16px;text-align:center">
+Demonstração com conteúdos fictícios. O painel de gestão (CMS) não está disponível nesta versão:
+<a href="https://tiagoapsantos.github.io/projects/coreto/" style="color:#fff;font-weight:700">ver o projeto e as imagens do painel</a>.</div><div hidden=""><!--$--><!--/$--></div><a class="saltar" href="#conteudo">Saltar para o conteúdo</a><main id="conteudo"><div class="cabeca-pagina"><div class="envolver"><nav class="caminho" aria-label="Está aqui"><a href="/coreto-demo/">Início</a></nav><h1>Bandas livres</h1><p class="entrada">Escolha o dia da festa e, se quiser, o distrito e o serviço.</p></div></div><section class="seccao"><div class="envolver"><form class="procura" role="search" aria-label="Procurar bandas livres" action="/coreto-demo/procurar/" method="get"><div class="procura__campo"><label for="procura-dia">Dia da festa</label><input id="procura-dia" type="date" required="" min="2026-11-28" name="dia" value=""/></div><div class="procura__campo"><label for="procura-distrito">Distrito</label><select id="procura-distrito" name="distrito"><option value="" selected="">Todos</option><option value="Aveiro">Aveiro</option><option value="Beja">Beja</option><option value="Braga">Braga</option><option value="Bragança">Bragança</option><option value="Castelo Branco">Castelo Branco</option><option value="Coimbra">Coimbra</option><option value="Évora">Évora</option><option value="Faro">Faro</option><option value="Guarda">Guarda</option><option value="Leiria">Leiria</option><option value="Lisboa">Lisboa</option><option value="Portalegre">Portalegre</option><option value="Porto">Porto</option><option value="Santarém">Santarém</option><option value="Setúbal">Setúbal</option><option value="Viana do Castelo">Viana do Castelo</option><option value="Vila Real">Vila Real</option><option value="Viseu">Viseu</option><option value="Região Autónoma dos Açores">Região Autónoma dos Açores</option><option value="Região Autónoma da Madeira">Região Autónoma da Madeira</option></select></div><div class="procura__campo"><label for="procura-servico">Serviço</label><select id="procura-servico" name="servico"><option value="" selected="">Qualquer</option><option value="procissao">Procissão</option><option value="arruada">Arruada</option><option value="concerto">Concerto</option><option value="festival">Festival ou encontro de bandas</option><option value="cerimonia">Cerimónia (casamento, inauguração, ...)</option></select></div><button class="botao" type="submit">Procurar bandas livres</button></form></div></section><footer class="rodape"><div class="envolver"><p>Coreto · projeto de portefólio. Conteúdos de exemplo fictícios.</p><p><a href="/coreto-demo/acessibilidade">Acessibilidade</a> · <a href="/coreto-demo/privacidade">Privacidade</a></p></div></footer></main><!--$--><!--/$--><script>(async () => {
+  const q = new URLSearchParams(location.search)
+  const dia = q.get('dia') || ''
+  const distrito = q.get('distrito') || ''
+  const servico = q.get('servico') || ''
+  const form = document.querySelector('form.procura')
+  if (!form) return
+  form.querySelector('[name=dia]').value = dia
+  form.querySelector('[name=distrito]').value = distrito
+  form.querySelector('[name=servico]').value = servico
+  if (!dia) return
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const alvo = document.createElement('div')
+  alvo.className = 'procura__resultados'
+  form.after(alvo)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) {
+    alvo.innerHTML = '<p class="vazio" role="alert">O dia indicado não é válido. Escolha-o no calendário.</p>'
+    return
+  }
+  const d = await (await fetch('/coreto-demo/procurar/dados.json')).json()
+  const partes = { manha: 'manhã', tarde: 'tarde', noite: 'noite', dia: 'todo o dia' }
+  const lista = d.bandas
+    .filter((b) => (!distrito || b.distrito === distrito) && (!servico || (b.servicos || []).includes(servico)))
+    .map((b) => ({ b, ocup: (d.ocupadas[b.id] || {})[dia] || [] }))
+    .filter((x) => !x.ocup.includes('dia'))
+  const data = new Date(dia + 'T12:00:00Z').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const sv = d.servicos.find((s) => s.value === servico)
+  const cartao = ({ b, ocup }) =>
+    '<article class="cartao tema" style="--cor:' + esc(b.cor) + '">' +
+    (b.capa ? '<img class="cartao__imagem" src="' + esc(b.capa) + '" alt="" loading="lazy">' : '<div class="cartao__vazio" aria-hidden="true"></div>') +
+    '<div class="cartao__corpo"><span class="rotulo">' + esc([b.localidade, b.distrito].filter(Boolean).join(' · ')) + '</span>' +
+    '<h2 class="cartao__titulo"><a href="/coreto-demo/' + esc(b.identificador) + '/">' + esc(b.nome) + '</a></h2>' +
+    (ocup.length ? '<p class="aviso-parcial">Já tem serviço de ' + ocup.map((p) => partes[p]).join(' e de ') + '.</p>' : '') +
+    '<p>' + esc(d.servicos.filter((s) => (b.servicos || []).includes(s.value)).map((s) => s.label).join(' · ')) + '</p>' +
+    '<p class="cartao__ligacoes"><a href="/coreto-demo/' + esc(b.identificador) + '/pedir-orcamento/">Pedir orçamento para este dia</a>' +
+    '<a href="/coreto-demo/' + esc(b.identificador) + '/agenda/">Ver agenda</a></p></div></article>'
+  alvo.innerHTML =
+    '<p class="procura__estado" role="status">' + (lista.length === 1 ? '1 banda livre' : lista.length + ' bandas livres') + ' a ' + data +
+    (distrito ? ', no distrito de ' + esc(distrito) : '') + (sv ? ', para ' + esc(sv.label.toLowerCase()) : '') + '.</p>' +
+    (lista.length ? '<div class="grelha">' + lista.map(cartao).join('') + '</div>' : '<p class="vazio">Não há bandas livres com estes filtros. Experimente outro dia ou retire o distrito.</p>')
+})()
+</script></body></html>
